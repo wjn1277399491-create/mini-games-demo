@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>竖屏互动小游戏合集 · Interactive Mini-Games</title>
+<style>
+:root{
+  --bg:#07090f;
+  --surface:rgba(255,255,255,.04);
+  --border:rgba(255,255,255,.10);
+  --fg:#f3f5fa;
+  --muted:rgba(243,245,250,.64);
+  --font:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+  --serif:"Songti SC","STSong","Noto Serif SC","SimSun",serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;min-height:100%;background:var(--bg);color:var(--fg);font-family:var(--font);}
+body{
+  background:
+    radial-gradient(ellipse 75% 45% at 50% -10%, rgba(124,247,255,.12), transparent 65%),
+    radial-gradient(ellipse 60% 40% at 90% 100%, rgba(255,210,122,.08), transparent 60%),
+    var(--bg);
+  overflow-x:hidden;
+}
+body.playing{overflow:hidden;}
+
+.wrap{
+  max-width:920px;
+  margin:0 auto;
+  padding:calc(28px + env(safe-area-inset-top)) 18px calc(36px + env(safe-area-inset-bottom));
+}
+
+.hero{
+  text-align:center;
+  margin-bottom:26px;
+}
+.badge{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:5px 12px;
+  border-radius:999px;
+  border:1px solid rgba(124,247,255,.26);
+  background:rgba(124,247,255,.07);
+  color:#a8f7ff;
+  font-size:12px;
+  letter-spacing:.04em;
+}
+.badge i{
+  width:6px;height:6px;border-radius:50%;
+  background:#7cf7ff;
+  box-shadow:0 0 8px #7cf7ff;
+}
+.hero h1{
+  margin:14px 0 8px;
+  font-size:clamp(26px,5vw,38px);
+  font-weight:700;
+  letter-spacing:.02em;
+  line-height:1.2;
+}
+.hero p{
+  margin:0 auto;
+  max-width:560px;
+  font-size:14px;
+  line-height:1.65;
+  color:var(--muted);
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:16px;
+}
+@media (max-width:680px){
+  .wrap{padding-top:calc(20px + env(safe-area-inset-top));}
+  .grid{grid-template-columns:1fr;gap:14px;}
+}
+
+.card{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  min-height:224px;
+  padding:20px;
+  border-radius:18px;
+  border:1px solid var(--c-edge,var(--border));
+  background:var(--c-bg,var(--surface));
+  color:var(--c-ink,var(--fg));
+  overflow:hidden;
+  cursor:pointer;
+  text-align:left;
+  transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.card:hover{
+  transform:translateY(-3px);
+  box-shadow:0 16px 38px rgba(0,0,0,.38);
+}
+.card:active{
+  transform:scale(.99);
+}
+
+/* 01 凝时 */
+.card.stasis{
+  --c-bg:
+    radial-gradient(circle, rgba(124,247,255,.16) 1px, transparent 1.5px) right bottom / 15px 15px,
+    radial-gradient(ellipse at 75% 0%, rgba(18,52,68,.95), transparent 65%),
+    #0a121b;
+  --c-edge:rgba(124,247,255,.30);
+  --c-ink:#eef9ff;
+  --c-sub:rgba(220,245,255,.72);
+  --c-pill-bg:rgba(124,247,255,.14);
+  --c-pill-ink:#8ff9ff;
+  --c-btn-bg:#7cf7ff;
+  --c-btn-ink:#05131a;
+}
+
+/* 02 一缕风 */
+.card.gust{
+  --c-bg:
+    radial-gradient(ellipse at 86% 12%, #ffddae, transparent 44%),
+    linear-gradient(155deg, #fff2e4 0%, #f3b2c0 85%);
+  --c-edge:rgba(160,111,133,.55);
+  --c-ink:#1b1e46;
+  --c-sub:rgba(27,30,70,.76);
+  --c-pill-bg:rgba(113,68,116,.13);
+  --c-pill-ink:#532851;
+  --c-btn-bg:#1b1e46;
+  --c-btn-ink:#fff3e8;
+}
+.card.gust .card-title{font-family:var(--serif);font-weight:900;}
+
+/* 03 明暗 */
+.card.boundary{
+  --c-bg:linear-gradient(108deg, #f3efe6 0 53%, #ff542c 53% calc(53% + 3px), #16181f calc(53% + 3px) 100%);
+  --c-edge:rgba(255,84,44,.45);
+  --c-ink:#141414;
+  --c-sub:#302f2d;
+  --c-pill-bg:#141414;
+  --c-pill-ink:#fff5ee;
+  --c-btn-bg:#ff542c;
+  --c-btn-ink:#ffffff;
+}
+.card.boundary .card-body{
+  background:rgba(243,239,230,.90);
+  padding:12px 13px;
+  border-radius:10px;
+  border-left:3px solid #ff542c;
+  backdrop-filter:blur(4px);
+}
+.card.boundary .card-top{
+  position:relative;z-index:2;
+}
+.card.boundary .card-num{
+  color:#141414;
+  background:rgba(243,239,230,.92);
+  padding:2px 8px;
+  border-radius:6px;
+}
+
+/* 04 涟漪 */
+.card.ripple{
+  --c-bg:
+    repeating-radial-gradient(circle at 88% 92%, transparent 0 14px, rgba(141,198,228,.12) 15px 16px, transparent 17px 26px),
+    radial-gradient(ellipse at 72% 0%, #173c54, transparent 60%),
+    #071426;
+  --c-edge:rgba(255,210,122,.32);
+  --c-ink:#eaf4ff;
+  --c-sub:rgba(234,244,255,.72);
+  --c-pill-bg:rgba(255,210,122,.16);
+  --c-pill-ink:#ffdf98;
+  --c-btn-bg:#ffd27a;
+  --c-btn-ink:#1d1607;
+}
+
+.card-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:14px;
+}
+.card-num{
+  font-size:13px;
+  font-weight:700;
+  letter-spacing:.08em;
+  font-variant-numeric:tabular-nums;
+  opacity:.78;
+}
+.pill{
+  font-size:12px;
+  font-weight:600;
+  padding:4px 10px;
+  border-radius:999px;
+  background:var(--c-pill-bg);
+  color:var(--c-pill-ink);
+  white-space:nowrap;
+}
+
+.card-body{
+  position:relative;
+  z-index:2;
+  margin-bottom:16px;
+}
+.card-title{
+  margin:0 0 4px;
+  font-size:24px;
+  font-weight:700;
+  line-height:1.2;
+  display:flex;
+  align-items:baseline;
+  gap:8px;
+}
+.card-tagline{
+  font-size:13px;
+  font-weight:500;
+  opacity:.82;
+}
+.card-desc{
+  margin:8px 0 0;
+  font-size:13px;
+  line-height:1.6;
+  color:var(--c-sub);
+}
+
+.card-actions{
+  position:relative;
+  z-index:2;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.play-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:9px 16px;
+  border:none;
+  border-radius:999px;
+  background:var(--c-btn-bg);
+  color:var(--c-btn-ink);
+  font:600 13px/1 var(--font);
+  cursor:pointer;
+}
+.ext-link{
+  font-size:12px;
+  font-weight:600;
+  color:inherit;
+  opacity:.72;
+  text-decoration:none;
+  padding:6px 8px;
+  border-radius:8px;
+}
+.card.boundary .ext-link{
+  color:#fff5ee;
+  background:rgba(20,20,20,.78);
+  opacity:.95;
+}
+.ext-link:hover{opacity:1;text-decoration:underline;}
+
+.footer{
+  margin-top:26px;
+  padding-top:16px;
+  border-top:1px solid rgba(255,255,255,.08);
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  font-size:12px;
+  color:rgba(243,245,250,.48);
+}
+
+/* 全屏试玩浮层 */
+.player{
+  position:fixed;
+  inset:0;
+  z-index:100;
+  display:none;
+  flex-direction:column;
+  background:#0b0b0e;
+}
+.player.open{display:flex;}
+.player-bar{
+  flex:none;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:calc(6px + env(safe-area-inset-top)) 10px 6px;
+  background:#11131a;
+  border-bottom:1px solid rgba(255,255,255,.10);
+  min-height:48px;
+}
+.bar-btn{
+  flex:none;
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  height:34px;
+  padding:0 12px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.16);
+  background:rgba(255,255,255,.07);
+  color:#f3f5fa;
+  font:600 13px/1 var(--font);
+  cursor:pointer;
+  text-decoration:none;
+  white-space:nowrap;
+}
+.bar-btn:hover{background:rgba(255,255,255,.14);}
+.bar-tabs{
+  flex:1;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+.bar-tabs::-webkit-scrollbar{display:none;}
+.tab-btn{
+  flex:none;
+  height:32px;
+  padding:0 11px;
+  border-radius:999px;
+  border:1px solid transparent;
+  background:transparent;
+  color:rgba(243,245,250,.68);
+  font:600 12px/1 var(--font);
+  cursor:pointer;
+  white-space:nowrap;
+}
+.tab-btn.active{
+  background:#7cf7ff;
+  color:#05131a;
+}
+.tab-btn:not(.active):hover{
+  background:rgba(255,255,255,.08);
+  color:#fff;
+}
+.stage-wrap{
+  position:relative;
+  flex:1;
+  min-height:0;
+  background:#0b0b0e;
+}
+.stage-wrap iframe{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  border:0;
+  display:block;
+  background:#0b0b0e;
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="hero">
+    <div class="badge"><i></i><span>竖屏交互实验 · 4 款单文件 WebGL 小游戏</span></div>
+    <h1>竖屏互动小游戏合集</h1>
+    <p>面向 9:16 竖屏信息流设计的 4 款轻量化物理 / 机制互动 Demo。纯 Three.js + GLSL Shader 单文件构建，零安装，点击卡片即可即点即玩。</p>
+  </header>
+
+  <section class="grid" aria-label="作品列表">
+    <article class="card stasis" data-game="stasis" role="button" tabindex="0">
+      <div class="card-top">
+        <span class="card-num">01 / STASIS</span>
+        <span class="pill">时间流速 · 按住拖动</span>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">凝时 <span class="card-tagline">你动，世界才动</span></h2>
+        <p class="card-desc">按住拖动彗星移动，速度越快世界时间越快；松手瞬间万籁静止。在凝固与流动间穿梭危险弹幕。</p>
+      </div>
+      <div class="card-actions">
+        <span class="play-btn">▶ 立即试玩</span>
+        <a class="ext-link" href="./01-stasis.html" target="_blank" rel="noopener" onclick="event.stopPropagation()">独立页面 ↗</a>
+      </div>
+    </article>
+
+    <article class="card gust" data-game="gust" role="button" tabindex="0">
+      <div class="card-top">
+        <span class="card-num">02 / GUST</span>
+        <span class="pill">手绘气流 · 划线引导</span>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">一缕风 <span class="card-tagline">画出的线，就是风</span></h2>
+        <p class="card-desc">手指划过之处化作清风，吹送纸鸢穿过全部金环、吹散墨云，同时护住纸鸢别坠入海面。</p>
+      </div>
+      <div class="card-actions">
+        <span class="play-btn">▶ 立即试玩</span>
+        <a class="ext-link" href="./02-gust.html" target="_blank" rel="noopener" onclick="event.stopPropagation()">独立页面 ↗</a>
+      </div>
+    </article>
+
+    <article class="card boundary" data-game="boundary" role="button" tabindex="0">
+      <div class="card-top">
+        <span class="card-num">03 / BOUNDARY</span>
+        <span class="pill">重力反转 · 滑动分界</span>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">明暗 <span class="card-tagline">光里下落，暗里上浮</span></h2>
+        <p class="card-desc">一条朱红分界线切开光与暗。左右滑动边界切换小球与箱子的重力方向，穿越昼夜长廊。</p>
+      </div>
+      <div class="card-actions">
+        <span class="play-btn">▶ 立即试玩</span>
+        <a class="ext-link" href="./03-boundary.html" target="_blank" rel="noopener" onclick="event.stopPropagation()">独立页面 ↗</a>
+      </div>
+    </article>
+
+    <article class="card ripple" data-game="ripple" role="button" tabindex="0">
+      <div class="card-top">
+        <span class="card-num">04 / RIPPLE</span>
+        <span class="pill">水波物理 · 轻触解谜</span>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">涟漪 <span class="card-tagline">点一下，水波推开一切</span></h2>
+        <p class="card-desc">轻触水面荡开实时水纹涟漪，在有限波次内借水波推力把漂浮的灯绕过礁石送入月环。</p>
+      </div>
+      <div class="card-actions">
+        <span class="play-btn">▶ 立即试玩</span>
+        <a class="ext-link" href="./04-ripple.html" target="_blank" rel="noopener" onclick="event.stopPropagation()">独立页面 ↗</a>
+      </div>
+    </article>
+  </section>
+
+  <footer class="footer">
+    <span>Three.js + 自定义 GLSL Shader · 零外部依赖 · 移动端触控与桌面端通用</span>
+    <span>建议竖屏体验 · 关卡制 + 无尽模式</span>
+  </footer>
+</main>
+
+<div class="player" id="player" aria-hidden="true">
+  <div class="player-bar">
+    <button class="bar-btn" id="backBtn" type="button">← 合集</button>
+    <div class="bar-tabs" id="tabs">
+      <button class="tab-btn" type="button" data-game="stasis">01 凝时</button>
+      <button class="tab-btn" type="button" data-game="gust">02 一缕风</button>
+      <button class="tab-btn" type="button" data-game="boundary">03 明暗</button>
+      <button class="tab-btn" type="button" data-game="ripple">04 涟漪</button>
+    </div>
+    <a class="bar-btn" id="openExt" href="./01-stasis.html" target="_blank" rel="noopener">独立页 ↗</a>
+  </div>
+  <div class="stage-wrap">
+    <iframe id="frame" title="小游戏试玩" allow="autoplay"></iframe>
+  </div>
+</div>
+
+<script>
+(() => {
+  const GAMES = {
+    stasis: { file: './01-stasis.html', title: '凝时 · 你动，世界才动' },
+    gust: { file: './02-gust.html', title: '一缕风 · 画出的线，就是风' },
+    boundary: { file: './03-boundary.html', title: '明暗 · 光里下落，暗里上浮' },
+    ripple: { file: './04-ripple.html', title: '涟漪 · 点一下，水波推开一切' },
+  };
+  const player = document.getElementById('player');
+  const frame = document.getElementById('frame');
+  const openExt = document.getElementById('openExt');
+  const backBtn = document.getElementById('backBtn');
+  const tabs = Array.from(document.querySelectorAll('.tab-btn'));
+
+  function openGame(id, pushHash = true) {
+    const g = GAMES[id];
+    if (!g) return;
+    frame.src = g.file;
+    frame.title = g.title;
+    openExt.href = g.file;
+    tabs.forEach(t => t.classList.toggle('active', t.dataset.game === id));
+    player.classList.add('open');
+    player.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('playing');
+    if (pushHash && location.hash !== '#' + id) {
+      history.replaceState(null, '', '#' + id);
+    }
+  }
+
+  function closeGame() {
+    player.classList.remove('open');
+    player.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('playing');
+    frame.src = 'about:blank';
+    if (location.hash) {
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+  }
+
+  document.querySelectorAll('.card[data-game]').forEach(card => {
+    card.addEventListener('click', () => openGame(card.dataset.game));
+    card.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openGame(card.dataset.game);
+      }
+    });
+  });
+
+  tabs.forEach(t => t.addEventListener('click', () => openGame(t.dataset.game)));
+  backBtn.addEventListener('click', closeGame);
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && player.classList.contains('open')) closeGame();
+  });
+
+  const initId = location.hash.replace(/^#/, '');
+  if (GAMES[initId]) openGame(initId, false);
+})();
+</script>
+</body>
+</html>
